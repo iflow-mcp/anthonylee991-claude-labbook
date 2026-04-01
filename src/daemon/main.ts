@@ -30,10 +30,29 @@ async function main(): Promise<void> {
 
   // Initialize storage
   initIds(labbookDir);
-  await initKuzu(labbookDir);
-  await initLance(labbookDir);
+  
+  try {
+    await initKuzu(labbookDir);
+  } catch (err) {
+    process.stderr.write(`Kuzu init failed: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.exit(1);
+  }
+  
+  try {
+    await initLance(labbookDir);
+  } catch (err) {
+    process.stderr.write(`Lance init failed: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.exit(1);
+  }
+  
   initSummary(projectRoot);
-  await regenerateSummary();
+  
+  try {
+    await regenerateSummary();
+  } catch (err) {
+    process.stderr.write(`Summary regeneration failed: ${err instanceof Error ? err.message : String(err)}\n`);
+    // Continue anyway - summary is not critical
+  }
 
   const ipcPath = getIpcPath(labbookDir);
 
